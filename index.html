@@ -51,6 +51,36 @@ function send(cmd, payload) {
   }
 }
 
+// MiniKit install handshake — mirrors minikit-js core/src/minikit.ts sendInit()
+// (L453-461): init has NO top-level version field; version/minorVersion live in
+// payload. The wallet requires this before accepting any other command.
+function sendInit() {
+  const msg = { command: 'init', payload: { version: 1, minorVersion: 96 } };
+  log("[send-init] " + JSON.stringify(msg));
+  if (window.Android && window.Android.postMessage) {
+    window.Android.postMessage(JSON.stringify(msg));
+    log("[init via] window.Android");
+  } else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.minikit) {
+    window.webkit.messageHandlers.minikit.postMessage(msg);
+    log("[init via] window.webkit");
+  } else {
+    log("[init ERROR] no native bridge present");
+  }
+}
+sendInit();
+
+// The wallet responds to init by exposing window.WorldApp {supported_commands:[…]}
+// (minikit.ts install() validates against it). Poll briefly and log it.
+(function pollWorldApp(n) {
+  if (window.WorldApp) {
+    log("[WorldApp] " + JSON.stringify(window.WorldApp).slice(0, 1500));
+  } else if (n > 0) {
+    setTimeout(() => pollWorldApp(n - 1), 300);
+  } else {
+    log("[WorldApp] not exposed after 6s");
+  }
+})(20);
+
 document.getElementById('perm').onclick = () => send('request-permission', { permission: 'notifications' });
 document.getElementById('check').onclick = () => send('get-permissions', {});
 document.getElementById('probe').onclick = () => {
