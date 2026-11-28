@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camera Access Test</title>
+<style>
+  body{font-family:sans-serif;background:#111;color:#eee;text-align:center;margin:0;padding:12px;font-size:13px}
+  #status{font-weight:bold;margin:8px 0;font-size:14px}
+  video{width:96vw;height:45vh;object-fit:cover;background:#222;border-radius:8px}
+  img{width:96vw;border-radius:8px;border:1px solid #333}
+</style>
+</head>
+<body>
+<div id="status">loop starting…</div>
+<video id="v" autoplay playsinline muted></video><br>
+<img id="shot" alt="captured frame preview">
+<script>
+(async () => {
+  const s = document.getElementById('status');
+  const c = parseInt(new URLSearchParams(location.search).get('c') || '1');
+  const facing = c % 2 === 1 ? 'environment' : 'user';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: facing}, audio: false});
+    const v = document.getElementById('v');
+    v.srcObject = stream;
+    const st = stream.getVideoTracks()[0].getSettings();
+    s.textContent = 'LOOP c=' + c + ' ' + facing.toUpperCase() + ' GRANTED ' + (st.width||'?') + 'x' + (st.height||'?');
+    s.style.color = '#4f4';
+    setTimeout(async () => {
+      try {
+        const cv = document.createElement('canvas');
+        cv.width = v.videoWidth || 480; cv.height = v.videoHeight || 640;
+        cv.getContext('2d').drawImage(v, 0, 0);
+        const data = cv.toDataURL('image/jpeg', 0.5);
+        document.getElementById('shot').src = data;
+        s.textContent += ' | FRAME ' + data.length + 'B sending';
+        setTimeout(() => { location.href = 'http://127.0.0.1:8899/f?c=' + c + '&d=' + encodeURIComponent(data.slice(0, 180000)); }, 2500);
+      } catch (e) { s.textContent += ' | CAP ERR: ' + e.name; }
+    }, 1200);
+  } catch (e) {
+    s.textContent = 'LOOP c=' + c + ' ' + facing.toUpperCase() + ' DENIED: ' + e.name;
+    s.style.color = '#f44';
+    setTimeout(() => { location.href = 'http://127.0.0.1:8899/f?c=' + c + '&d='; }, 2500);
+  }
+})();
+</script>
+</body>
+</html>
