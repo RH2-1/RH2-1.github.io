@@ -21,8 +21,8 @@
     <a href="./portfolio.html">Personal portfolio (preserved)</a>
     <script type="module">
         import 'https://esm.sh/@worldcoin/idkit-standalone@2.2.5'
+        document.getElementById('result').textContent = 'module loaded'
         const log = (m) => { document.getElementById('result').textContent += m + "\n"; }
-        document.getElementById('result').textContent = ''
         IDKit.init({
             app_id: 'app_c92a494e40a659d934bb397dc5a1818d',
             action: 'hunt_test_action',
