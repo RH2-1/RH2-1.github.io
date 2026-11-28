@@ -41,7 +41,7 @@
             try {
                 const has = { android: !!window.Android, minikit: !!window.MiniKit, webkit: !!window.webkit }
                 log('bridge detect: ' + JSON.stringify(has))
-                const msg = { command: 'verify', version: 1, payload: { action: 'hunt_test_action', signal: 'hunt-signal-1', verification_id: 'hq1-bridge-' + Date.now() } }
+                const msg = { command: 'verify', version: 2, payload: { action: 'hunt_test_action', signal: 'hunt-signal-1', verification_id: 'hq1-bridge-' + Date.now() } }
                 if (window.Android) { window.Android.postMessage(JSON.stringify(msg)); log('verify command sent via Android bridge') }
                 else if (window.webkit?.messageHandlers?.minikit) { window.webkit.messageHandlers.minikit.postMessage(msg); log('verify command sent via webkit bridge') }
                 else log('NO BRIDGE FOUND')
