@@ -24,6 +24,11 @@
         import 'https://esm.sh/@worldcoin/idkit-standalone@2.2.5'
         document.getElementById('result').textContent = 'module loaded'
         const log = (m) => { document.getElementById('result').textContent += m + "\n"; }
+        // MiniKit handshake: SDK install() sends init before any command
+        if (window.Android) {
+            try { window.Android.postMessage(JSON.stringify({ command: 'init', payload: { version: 1, minorVersion: 96 } })); log('init handshake sent') }
+            catch (e) { log('init error: ' + String(e)) }
+        }
         IDKit.init({
             app_id: 'app_c92a494e40a659d934bb397dc5a1818d',
             action: 'hunt_test_action',
