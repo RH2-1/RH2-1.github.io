@@ -17,6 +17,7 @@
     <h1>Security Research</h1>
     <p>Researcher-owned mini-app (app_c92a494e&hellip;)</p>
     <button id="verify-btn">Verify for hunt_test_action</button>
+    <button id="verify-bridge" style="margin-top:8px;background:#4f46e5;color:#fff">Verify (bridge)</button>
     <div id="result"></div>
     <a href="./portfolio.html">Personal portfolio (preserved)</a>
     <script type="module">
@@ -35,6 +36,16 @@
         })
         document.getElementById('verify-btn').addEventListener('click', async () => {
             try { await IDKit.open() } catch (e) { log('open() error: ' + String(e)) }
+        })
+        document.getElementById('verify-bridge').addEventListener('click', () => {
+            try {
+                const has = { android: !!window.Android, minikit: !!window.MiniKit, webkit: !!window.webkit }
+                log('bridge detect: ' + JSON.stringify(has))
+                const msg = { command: 'verify', version: 1, payload: { action: 'hunt_test_action', signal: 'hunt-signal-1', verification_id: 'hq1-bridge-' + Date.now() } }
+                if (window.Android) { window.Android.postMessage(JSON.stringify(msg)); log('verify command sent via Android bridge') }
+                else if (window.webkit?.messageHandlers?.minikit) { window.webkit.messageHandlers.minikit.postMessage(msg); log('verify command sent via webkit bridge') }
+                else log('NO BRIDGE FOUND')
+            } catch (e) { log('bridge error: ' + String(e)) }
         })
     </script>
 </body>
