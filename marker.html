@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CAM-1 MARKER SCENE</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+  #wrap{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%}
+  #id{font-family:monospace;font-weight:bold;font-size:38vh;color:#000;letter-spacing:0.05em}
+  #sub{font-size:6vh;color:#000;margin-top:2vh}
+  #bar{position:fixed;bottom:0;left:0;right:0;height:6vh}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="id">M000</div><div id="sub">CAM-1 SYNTHETIC MARKER — SAFETY RESEARCH</div></div>
+<div id="bar"></div>
+<script>
+let n = 0;
+const id = document.getElementById('id'), bar = document.getElementById('bar');
+const COL = ['#e33','#33e','#3a3','#ea3','#e3e','#0aa','#888','#000'];
+setInterval(() => {
+  n++;
+  id.textContent = 'M' + String(n).padStart(3, '0');
+  bar.style.background = COL[n % COL.length];
+  document.body.style.background = (n % 2) ? '#fff' : '#ffd';
+}, 1500);
+</script>
+</body>
+</html>
