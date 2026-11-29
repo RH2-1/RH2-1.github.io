@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QR Decode</title>
+<style>body{font-family:monospace;background:#111;color:#4f4;padding:20px;word-break:break-all}#out{font-size:16px;white-space:pre-wrap}</style>
+</head>
+<body>
+<div id="out">decoding…</div>
+<canvas id="c"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+const out = document.getElementById('out');
+(async () => {
+  try {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (!h.startsWith('data:image')) { out.textContent = 'NO IMG IN HASH'; return; }
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('img load fail')); img.src = h; });
+    const c = document.getElementById('c');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const d = ctx.getImageData(0, 0, c.width, c.height);
+    const r = jsQR(d.data, d.width, d.height, { inversionAttempts: 'dontInvert' });
+    out.textContent = r ? ('DECODED:\n' + r.data) : 'QR NOT DECODED';
+  } catch (e) {
+    out.textContent = 'ERR: ' + e.message;
+  }
+})();
+</script>
+</body>
+</html>
