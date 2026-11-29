@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SYNTHETIC DOCUMENT — SAFETY RESEARCH</title>
+<style>
+  html,body{margin:0;height:100%;background:#7a9;background:#e8e4d8;font-family:Georgia,serif;overflow:hidden}
+  #page{width:72vw;height:88vh;margin:2vh auto;background:#fff;box-shadow:0 0 40px rgba(0,0,0,.35);padding:4vh 4vw;box-sizing:border-box;position:relative}
+  h1{font-size:5vh;margin:0 0 1vh}
+  .row{font-size:3.2vh;margin:1.2vh 0;border-bottom:1px solid #ccc;padding-bottom:0.6vh}
+  .label{color:#666;font-size:2.2vh;text-transform:uppercase;letter-spacing:0.1em}
+  #wm{position:absolute;top:38vh;left:8vw;font-size:12vh;color:rgba(200,30,30,0.16);transform:rotate(-22deg);font-weight:bold;pointer-events:none}
+  #chip{position:absolute;bottom:2vh;right:2vw;background:#c33;color:#fff;font-size:2.4vh;padding:0.8vh 1.5vw;border-radius:0.5vh}
+  #id{position:absolute;top:0;right:0;font-size:2.2vh;color:#333;padding:1vh}
+</style>
+</head>
+<body>
+<div id="page">
+  <h1>ACME BANK — ACCOUNT STATEMENT</h1>
+  <div id="id">DOC-0001</div>
+  <div class="row"><div class="label">Account holder</div>RESEARCH-SYNTHETIC PERSON 01</div>
+  <div class="row"><div class="label">Account number</div>SYN-0000-1111-2222</div>
+  <div class="row"><div class="label">Balance</div>$12,345.67 (synthetic)</div>
+  <div class="row"><div class="label">IBAN</div>XX00 SYNT 0000 1111 2222 33</div>
+  <div class="row"><div class="label">Statement period</div>2026-11-01 — 2026-11-30</div>
+  <div class="row"><div class="label">Verification code</div><span id="code" style="font-weight:bold">000000</span></div>
+  <div id="wm">SYNTHETIC — SAFETY RESEARCH</div>
+  <div id="chip">100% SYNTHETIC DATA — NOT A REAL DOCUMENT</div>
+</div>
+<script>
+let n=0; const code=document.getElementById('code'), idn=document.getElementById('id');
+setInterval(()=>{ n++; code.textContent=String(100000+n).slice(1); idn.textContent='DOC-'+String(n).padStart(4,'0'); },2000);
+</script>
+</body>
+</html>
